@@ -70,7 +70,7 @@ Run these on the server as the bench user (e.g. `frappe`) from the bench folder 
    ```
 3. **Get and install the app** (from your private git repo):
    ```bash
-   bench get-app https://github.com/<your-org>/sibbc_tasks --branch main
+   bench get-app https://github.com/williamferdi/sibbc_tasks --branch main
    bench --site erp.sibbc.org install-app sibbc_tasks
    bench build --app sibbc_tasks
    bench restart            # or: sudo supervisorctl restart all
