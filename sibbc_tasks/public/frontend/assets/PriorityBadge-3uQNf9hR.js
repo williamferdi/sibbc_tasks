@@ -1,0 +1,1 @@
+import{k as a,a as t,t as s,n as i,E as e,X as n}from"./index-xrgmEjPn.js";const l={__name:"PriorityBadge",props:{priority:String},setup(r){return(o,c)=>(a(),t("span",{class:i(["chip",e(n)[r.priority]])},s(r.priority),3))}};export{l as _};

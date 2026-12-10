@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="theme-color" content="#2563eb" />
+		<link rel="icon" href="/assets/sibbc_tasks/images/logo.svg" />
+		<title>Tasks</title>
+		<script type="module" crossorigin src="/assets/sibbc_tasks/frontend/assets/index-xrgmEjPn.js"></script>
+		<link rel="stylesheet" crossorigin href="/assets/sibbc_tasks/frontend/assets/index-BinBmGr7.css">
+	</head>
+	<body class="bg-slate-50">
+		<div id="app"></div>
+		<script>
+			window.csrf_token = "{{ csrf_token }}";
+			window.tm_no_access = "{{ 1 if no_access else 0 }}";
+		</script>
+	</body>
+</html>

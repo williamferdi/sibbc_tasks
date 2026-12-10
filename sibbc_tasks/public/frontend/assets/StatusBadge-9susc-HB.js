@@ -1,0 +1,1 @@
+import{k as t,a as e,t as n,E as a,Z as r,n as c,$ as l}from"./index-xrgmEjPn.js";const p={__name:"StatusBadge",props:{status:String},setup(s){return(o,u)=>(t(),e("span",{class:c(["chip",a(l)[s.status]||"bg-slate-100 text-slate-600"])},n(a(r)(s.status)),3))}};export{p as _};
