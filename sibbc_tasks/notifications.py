@@ -45,15 +45,26 @@ def send(users, subject, body_html, link=None, doc=None, skip_self=True):
 			user=user,
 			after_commit=True,
 		)
-	if not _emails_enabled():
+	if not _emails_enabled() or not _has_outgoing_account():
 		return
-	frappe.sendmail(
-		recipients=recipients,
-		subject=subject,
-		message=_wrap(body_html, link),
-		reference_doctype=doc.doctype if doc else None,
-		reference_name=doc.name if doc else None,
-		delayed=True,
+	# Email must never block saving a task: log problems instead of raising.
+	try:
+		frappe.sendmail(
+			recipients=recipients,
+			subject=subject,
+			message=_wrap(body_html, link),
+			reference_doctype=doc.doctype if doc else None,
+			reference_name=doc.name if doc else None,
+			delayed=True,
+		)
+	except Exception:
+		frappe.log_error(title="SIBBC Tasks: could not queue email")
+
+
+def _has_outgoing_account():
+	return bool(
+		frappe.db.exists("Email Account", {"default_outgoing": 1, "enable_outgoing": 1})
+		or frappe.conf.get("mail_server")
 	)
 
 
