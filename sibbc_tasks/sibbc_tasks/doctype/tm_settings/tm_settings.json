@@ -13,6 +13,7 @@
   "send_weekly_digest",
   "section_tasks",
   "allow_member_task_creation",
+  "allow_member_task_deletion",
   "require_review_by_default"
  ],
  "fields": [
@@ -57,6 +58,13 @@
    "default": "1"
   },
   {
+   "fieldname": "allow_member_task_deletion",
+   "fieldtype": "Check",
+   "label": "Allow Members to Delete Tasks They Created",
+   "default": "1",
+   "description": "Only their own tasks, and only while Open, In Progress or Cancelled. Tasks assigned by a head can only be deleted by the head."
+  },
+  {
    "fieldname": "require_review_by_default",
    "fieldtype": "Check",
    "label": "New Tasks Require Head Review by Default",
@@ -68,7 +76,7 @@
  "issingle": 1,
  "istable": 0,
  "links": [],
- "modified": "2026-12-10 10:00:00.000000",
+ "modified": "2026-12-21 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "SIBBC Tasks",
  "name": "TM Settings",

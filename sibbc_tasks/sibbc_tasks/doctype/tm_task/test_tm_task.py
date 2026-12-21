@@ -121,6 +121,56 @@ class TestTMTask(FrappeTestCase):
 			frappe.PermissionError, task_api.create_task, {"title": "x", "department": DEPT_B}
 		)
 
+	def test_member_deletes_own_task(self):
+		as_user(MEMBER_A)
+		name = task_api.create_task({"title": "Delete me", "department": DEPT_A, "requires_review": 1})
+		task_api.set_status(name, "In Progress")
+		self.assertTrue(task_api.get_task(name)["perms"]["can_delete"])
+		task_api.delete_task(name)
+		self.assertFalse(frappe.db.exists("TM Task", name))
+
+	def test_member_cannot_delete_reviewed_or_assigned_task(self):
+		# own task already submitted for review
+		as_user(MEMBER_A)
+		own = task_api.create_task({"title": "Under review", "department": DEPT_A, "requires_review": 1})
+		task_api.set_status(own, "Submitted for Review")
+		self.assertFalse(task_api.get_task(own)["perms"]["can_delete"])
+		self.assertRaises(frappe.PermissionError, task_api.delete_task, own)
+
+		# task the head assigned
+		assigned = self.new_task()
+		as_user(MEMBER_A)
+		self.assertFalse(task_api.get_task(assigned)["perms"]["can_delete"])
+		self.assertRaises(frappe.PermissionError, task_api.delete_task, assigned)
+		self.assertRaises(frappe.PermissionError, frappe.delete_doc, "TM Task", assigned)
+
+		# member of another department can't see it at all
+		as_user(MEMBER_B)
+		self.assertRaises(frappe.PermissionError, task_api.delete_task, own)
+
+	def test_member_delete_can_be_switched_off(self):
+		frappe.db.set_single_value("TM Settings", "allow_member_task_deletion", 0)
+		frappe.clear_document_cache("TM Settings", "TM Settings")
+		try:
+			as_user(MEMBER_A)
+			name = task_api.create_task({"title": "Keep me", "department": DEPT_A})
+			self.assertRaises(frappe.PermissionError, task_api.delete_task, name)
+		finally:
+			as_user("Administrator")
+			frappe.db.set_single_value("TM Settings", "allow_member_task_deletion", 1)
+			frappe.clear_document_cache("TM Settings", "TM Settings")
+
+	def test_head_delete_removes_review_history(self):
+		name = self.new_task(requires_review=1)
+		as_user(MEMBER_A)
+		task_api.set_status(name, "Submitted for Review")
+		as_user(HEAD_A)
+		review_api.review_task(name, "changes", remarks="Redo")
+		task_api.set_status(name, "Cancelled")
+		task_api.delete_task(name)
+		self.assertFalse(frappe.db.exists("TM Task", name))
+		self.assertEqual(frappe.db.count("TM Task Review Log", {"task": name}), 0)
+
 	def test_member_stats(self):
 		name = self.new_task(requires_review=0, due_date=nowdate())
 		as_user(MEMBER_A)

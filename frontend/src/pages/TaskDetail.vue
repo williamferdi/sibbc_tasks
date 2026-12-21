@@ -47,7 +47,7 @@
 					>{{ STATUS_ACTION[s] || s }}</button>
 					<span class="flex-1"></span>
 					<button v-if="task.perms.can_edit" class="btn-ghost" @click="formOpen = true"><Icon name="edit" cls="h-4 w-4" />Edit</button>
-					<button v-if="task.perms.can_delete && ['Open', 'Cancelled'].includes(task.status)" class="btn-ghost text-red-600" @click="remove"><Icon name="trash" cls="h-4 w-4" /></button>
+					<button v-if="task.perms.can_delete" class="btn-ghost text-red-600" title="Delete task" @click="remove"><Icon name="trash" cls="h-4 w-4" />Delete</button>
 				</div>
 			</div>
 

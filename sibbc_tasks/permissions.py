@@ -85,7 +85,11 @@ def task_has_permission(doc, ptype=None, user=None):
 	if ptype == "create":
 		# department is validated in the controller (member of department + setting)
 		return not doc.department or doc.department in member_departments(user)
-	if ptype in ("delete", "cancel", "submit", "amend", "share"):
+	if ptype == "delete":
+		from sibbc_tasks.sibbc_tasks.doctype.tm_task.tm_task import can_delete_task
+
+		return can_delete_task(doc, user)
+	if ptype in ("cancel", "submit", "amend", "share"):
 		return False
 	return user in (doc.assigned_to, doc.owner)
 

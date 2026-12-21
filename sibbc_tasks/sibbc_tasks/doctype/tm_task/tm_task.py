@@ -12,8 +12,31 @@ from sibbc_tasks.utils import (
 	assignable_users,
 	can_manage,
 	get_settings,
+	is_tm_admin,
 	member_departments,
 )
+
+# who may delete a task, and in which status
+DELETABLE_BY_MANAGER = ("Open", "Cancelled")
+DELETABLE_BY_CREATOR = ("Open", "In Progress", "Cancelled")
+
+
+def delete_block_reason(doc, user=None):
+	"""None if `user` may delete the task, otherwise a message saying why not."""
+	user = user or frappe.session.user
+	if can_manage(doc.department, user) and doc.status in DELETABLE_BY_MANAGER:
+		return None
+	if doc.owner == user and cint(get_settings().allow_member_task_deletion):
+		if doc.status in DELETABLE_BY_CREATOR:
+			return None
+		return _("You can delete your own task only while it is Open, In Progress or Cancelled.")
+	if can_manage(doc.department, user):
+		return _("Only Open or Cancelled tasks can be deleted. Cancel it first.")
+	return _("You can only delete tasks you created yourself.")
+
+
+def can_delete_task(doc, user=None):
+	return delete_block_reason(doc, user) is None
 
 # allowed status moves: from -> {to}
 TRANSITIONS = {
@@ -141,6 +164,15 @@ class TMTask(Document):
 			self.next_recurrence_date = step(getdate(self.start_date or nowdate()))
 
 	# ---------------------------------------------------------------- events
+
+	def on_trash(self):
+		if not (self.flags.ignore_permissions or is_tm_admin()):
+			reason = delete_block_reason(self)
+			if reason:
+				frappe.throw(reason, frappe.PermissionError)
+		# review history belongs to the task; remove it so the delete isn't blocked by links
+		for log in frappe.get_all("TM Task Review Log", filters={"task": self.name}, pluck="name"):
+			frappe.delete_doc("TM Task Review Log", log, ignore_permissions=True, force=True)
 
 	def after_insert(self):
 		if self.assigned_to != frappe.session.user:

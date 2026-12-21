@@ -4,7 +4,12 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, escape_html, getdate, now_datetime, nowdate
 
-from sibbc_tasks.sibbc_tasks.doctype.tm_task.tm_task import MANAGER_ONLY, TRANSITIONS
+from sibbc_tasks.sibbc_tasks.doctype.tm_task.tm_task import (
+	MANAGER_ONLY,
+	TRANSITIONS,
+	can_delete_task,
+	delete_block_reason,
+)
 from sibbc_tasks.utils import (
 	CLOSED_STATUSES,
 	assignable_users,
@@ -244,7 +249,7 @@ def get_task(name):
 		"can_edit": manager or doc.owner == user,
 		"can_edit_checklist": manager or user in (doc.assigned_to, doc.owner),
 		"can_review": manager and doc.status == "Submitted for Review",
-		"can_delete": manager,
+		"can_delete": can_delete_task(doc, user),
 		"statuses": _allowed_statuses(doc, user),
 	}
 	return data
@@ -300,10 +305,12 @@ def set_status(name, status):
 @frappe.whitelist()
 def delete_task(name):
 	doc = frappe.get_doc("TM Task", name)
-	check_manage(doc.department)
-	if doc.status not in ("Open", "Cancelled"):
-		frappe.throw(_("Only Open or Cancelled tasks can be deleted. Cancel it first."))
-	frappe.delete_doc("TM Task", name)
+	doc.check_permission("read")
+	reason = delete_block_reason(doc)
+	if reason:
+		frappe.throw(reason, frappe.PermissionError)
+	# rules checked above; members have no Desk delete right, so skip the role check
+	frappe.delete_doc("TM Task", name, ignore_permissions=True)
 	return "ok"
 
 
